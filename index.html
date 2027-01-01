@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Local, transparent data quality and governance assessment for CSV datasets.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>ZA DATA LENS — Data Quality & Governance</title>
+<link rel="stylesheet" href="style.css">
+<script src="engine.js" defer></script><script src="demo.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<header class="top"><div class="brand"><span class="mark">ZA<span>.</span></span><div><strong>ZA DATA LENS</strong><small data-t="subtitle">Data Quality & Governance</small></div><span class="version">V1.0</span></div><div class="header-actions"><span class="local"><i></i><span data-t="local">Local processing</span></span><button id="language" class="secondary" type="button">العربية</button></div></header>
+<main>
+<section class="intro"><div><p class="eyebrow" data-t="eyebrow">DATA QUALITY WORKSPACE</p><h1 data-t="heading">Trust begins with data.</h1><p data-t="intro">Profile a CSV dataset, apply explicit rules and turn evidence into a practical improvement plan.</p></div><div class="author"><small data-t="developer">DEVELOPED BY</small><strong>ZAID SAAD ALANAZI</strong></div></section>
+<div class="layout">
+<section class="panel data-panel"><h2 data-t="dataset">Dataset</h2><p class="sub" data-t="datasetHelp">Use the synthetic sample or choose a CSV file. Data never leaves this page.</p>
+<div class="upload"><label for="file" class="upload-label"><span class="upload-icon">↑</span><span><strong data-t="selectFile">Choose CSV file</strong><small data-t="fileLimit">UTF-8 · max 5 MB · 20,000 records</small></span></label><input id="file" type="file" accept=".csv,text/csv"></div>
+<div class="actions"><button id="demo" class="primary" type="button" data-t="demo">Load demo</button><button id="reset" class="secondary" type="button" data-t="reset">Reset</button></div>
+<div id="datasetInfo" class="dataset-info" aria-live="polite"></div><div id="error" class="error" role="alert" hidden></div></section>
+<section class="panel rules-panel"><div class="panel-head"><div><h2 data-t="rules">Quality rules</h2><p class="sub" data-t="rulesHelp">Define the checks. Blank optional values are skipped unless a required rule applies.</p></div><span id="ruleCount" class="count">0</span></div>
+<form id="ruleForm"><div class="form-grid"><label><span data-t="field">Column</span><select id="field" required></select></label><label><span data-t="check">Check type</span><select id="type"></select></label></div><div id="options" class="form-grid"></div><button id="add" class="secondary" type="submit" data-t="add">+ Add rule</button></form>
+<div id="rulesList" class="rules-list"></div><button id="run" class="primary run" type="button" data-t="run">Run assessment</button></section>
+</div>
+<section id="report" class="report" hidden>
+<div class="report-head"><div><p class="eyebrow" data-t="reportLabel">ASSESSMENT RESULTS</p><h2 data-t="reportTitle">Data quality report</h2><p id="reportContext" class="sub"></p></div><div class="actions exports"><button class="secondary" id="json" data-t="json">Export JSON</button><button class="secondary" id="csv" data-t="csv">Issue CSV</button><button class="primary" id="print" data-t="print">Print / PDF</button></div></div>
+<div id="demoNotice" class="demo-notice" hidden data-t="synthetic">Synthetic demonstration — not real organizational data.</div>
+<div class="stats"><div class="panel score"><span data-t="qualityScore">Quality score</span><strong id="score">—</strong><small data-t="scoreNote">Passed / evaluated checks</small></div><div class="panel"><span data-t="records">Records</span><strong id="records">—</strong><small id="coverage"></small></div><div class="panel"><span data-t="failures">Failed checks</span><strong id="failures">—</strong><small id="evaluated"></small></div><div class="panel"><span data-t="affected">Affected records</span><strong id="affected">—</strong><small id="skipped"></small></div></div>
+<div class="results-grid"><section class="panel"><h3 data-t="dimensions">Quality dimensions</h3><div id="dimensions" class="dimensions"></div></section><section class="panel"><h3 data-t="priorities">Improvement priorities</h3><div id="priorities" class="priorities"></div></section></div>
+<section class="panel detail"><h3 data-t="profile">Column profile</h3><div class="table-wrap"><table><thead><tr><th data-t="field">Column</th><th data-t="nonEmpty">Non-empty</th><th data-t="missing">Missing</th><th data-t="distinct">Distinct non-empty</th><th data-t="completeness">Completeness</th></tr></thead><tbody id="profiles"></tbody></table></div></section><section class="panel detail"><h3 data-t="ruleBreakdown">Rule-level results</h3><div class="table-wrap"><table><thead><tr><th data-t="rule">Rule</th><th data-t="field">Column</th><th data-t="pass">Passed</th><th data-t="fail">Failed</th><th data-t="skip">Skipped</th><th data-t="result">Score</th></tr></thead><tbody id="ruleResults"></tbody></table></div></section>
+<section class="panel detail"><h3 data-t="issueSample">Issue sample</h3><p id="issueNote" class="sub"></p><div class="table-wrap"><table><thead><tr><th data-t="record">Record</th><th data-t="rule">Rule</th><th data-t="field">Column</th><th data-t="dimension">Dimension</th></tr></thead><tbody id="issues"></tbody></table></div></section>
+<p class="method" data-t="method">This score reflects only configured rules and evaluated checks. It does not establish accuracy, completeness of governance, or regulatory compliance. Record numbers refer to logical data records excluding the header. Exports omit cell values but may expose column names and structure; review before sharing.</p>
+</section>
+<footer><span>ZA DATA LENS · © 2027 Zaid Saad Alanazi</span><span data-t="footer">Deterministic rules · No cloud uploads</span></footer>
+</main></body></html>

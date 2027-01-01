@@ -1,0 +1,30 @@
+const {test}=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const vm=require("node:vm");
+const D=require("../engine");
+const parse=D.parseCSV;
+test("quoted commas, escaped quotes, multiline records, BOM and CRLF",()=>{
+ const result=parse('\uFEFFid,note\r\n1,"one, two"\r\n2,"a ""phrase""\nnext"');
+ assert.deepEqual(result,{headers:["id","note"],rows:[["1","one, two"],["2",'a "phrase"\nnext']]});
+});
+test("reject malformed quotes and trailing characters",()=>{for(const csv of ['a,b\n1,"oops','a,b\n1,"x"bad','a,b\n1,he"llo'])assert.throws(()=>parse(csv),/CSV_QUOTE/);});
+test("reject duplicate/blank headers and ragged rows",()=>{assert.throws(()=>parse("x,x\n1,2"),/CSV_HEADERS/);assert.throws(()=>parse("x,\n1,2"),/CSV_HEADERS/);assert.throws(()=>parse("a,b\n1"),/CSV_WIDTH/);assert.throws(()=>parse("a,b"),/CSV_EMPTY/);});
+test("required counts whitespace as missing",()=>{const r=D.analyze(parse('id,name\n1,A\n2," "\n3,B'),[{type:"required",field:"name"}]);assert.equal(r.totals.failed,1);assert.equal(r.score,66.7);assert.equal(r.affectedRecords,1);});
+test("unique counts all duplicates and skips blanks",()=>{const r=D.analyze(parse("id,code\n1,A\n2,A\n3,\n4,B"),[{type:"unique",field:"code"}]);assert.deepEqual(r.totals,{passed:1,failed:2,skipped:1});assert.equal(r.score,33.3);});
+test("calendar validation including leap years",()=>{assert(D.isDate("2024-02-29"));for(const x of ["2025-02-29","2026-04-31","2026-13-01","2026-2-01","0000-01-01"])assert.equal(D.isDate(x),false);});
+test("number and range rules reject hex and non-finite",()=>{const r=D.analyze(parse("id,amount\n1,5\n2,0x10\n3,Infinity\n4,11\n5,0"),[{type:"range",field:"amount",min:"0",max:"10"}]);assert.deepEqual(r.totals,{passed:2,failed:3,skipped:0});});
+test("conditional required applies only on exact matching condition",()=>{const r=D.analyze(parse("status,ref\nActive,\nActive,R-1\nClosed,\n,\n"),[{type:"conditional",field:"ref",whenField:"status",whenValue:"Active"}]);assert.deepEqual(r.totals,{passed:1,failed:1,skipped:2});});
+test("email syntax and allowed-value rules",()=>{const r=D.analyze(parse("mail,status\na@example.test,Active\nwrong,Bad\n,Closed"),[{type:"email",field:"mail"},{type:"allowed",field:"status",values:["Active","Closed"]}]);assert.deepEqual(r.totals,{passed:3,failed:2,skipped:1});});
+test("null score for all skipped and unevaluated dimensions",()=>{const r=D.analyze(parse("id,email\n1,\n2,"),[{type:"email",field:"email"}]);assert.equal(r.score,null);assert.equal(r.dimensions.validity.score,null);assert.equal(r.dimensions.uniqueness.score,null);});
+test("counts and issue cap preserve full totals",()=>{const csv="a,b\n"+Array.from({length:1100},(_,i)=>i+",").join("\n");const r=D.analyze(parse(csv),[{type:"required",field:"b"}]);assert.equal(r.issues.length,1000);assert.equal(r.totals.failed,1100);assert.equal(r.affectedRecords,1100);assert.equal(r.issuesTruncated,true);});
+test("export omits raw cell values and guards against formula injection",()=>{const r=D.analyze(parse("=header,id\nPRIVATE_SECRET,1\n,2"),[{type:"required",field:"=header"}]);assert(!JSON.stringify(r).includes("PRIVATE_SECRET"));const csv=D.issuesCSV(r);assert(csv.includes('"\'=header"'));assert(!csv.includes("PRIVATE_SECRET"));});
+test("profile exposes counts, not values",()=>{const r=D.analyze(parse("id,email\n1,a@example.test\n2,a@example.test\n3,"),[{type:"required",field:"email"}]);assert.deepEqual(r.profiles[1],{field:"email",missing:1,nonEmpty:2,distinctNonEmpty:1,completeness:66.7});assert.equal(r.coverage.checkedColumns,1);});
+test("synthetic demo deterministic totals and score",()=>{
+ const sandbox={window:{}};vm.runInNewContext(fs.readFileSync(require.resolve("../demo.js"),"utf8"),sandbox);
+ const data=sandbox.window.DEMO_DATA,r=D.analyze(parse(data.csv),data.rules);
+ assert.equal(r.records,20);assert.equal(r.ruleCount,9);assert.equal(r.totals.failed,10);
+ assert.equal(r.totals.passed+r.totals.failed+r.totals.skipped,180);
+ assert.equal(r.affectedRecords,9); console.log("Demo:",JSON.stringify({score:r.score,totals:r.totals,affected:r.affectedRecords}));
+});
+test("limits and invalid rules",()=>{const d=parse("a,b\n1,");assert.throws(()=>D.analyze(d,[]),/RULE_COUNT/);assert.throws(()=>D.analyze(d,[{type:"range",field:"a",min:"abc",max:"3"}]),/RULE_RANGE/);assert.throws(()=>D.analyze(d,[{type:"allowed",field:"b",values:[]}]),/RULE_VALUES/);assert.throws(()=>D.analyze(d,[{type:"required",field:"missing"}]),/RULE_INVALID/);});

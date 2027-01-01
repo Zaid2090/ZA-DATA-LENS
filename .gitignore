@@ -1,0 +1,14 @@
+.DS_Store
+node_modules/
+.env
+.env.*
+reports/
+exports/
+data/
+ZA-DATA-LENS-report.json
+ZA-DATA-LENS-issues.csv
+*.pdf
+*.log
+*.zip
+*.csv
+!examples/synthetic_operations.csv
